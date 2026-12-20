@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- Contact sheet for checking the drawings by eye. Serve the project folder and open /test/sheet.html
+     ?p=0.5 sets the bloom, ?night=1 the dark ground, ?svg=1 uses the SVG renderer. -->
+<meta charset="utf-8">
+<title>Contact sheet</title>
+<style>body{margin:0;display:grid;grid-template-columns:repeat(3,1fr);background:#222}canvas,svg{width:100%;height:auto;display:block}</style>
+<script type="module">
+import { SPECIES, defaultSettings } from '../src/species.js';
+import { composeScene } from '../src/scene.js';
+import { renderCanvas } from '../src/render-canvas.js';
+import { renderSVG } from '../src/render-svg.js';
+const q = new URLSearchParams(location.search);
+const stages = q.get('stages') ? [0.25, 0.42, 0.55, 0.68, 0.82, 1] : null;
+const list = stages ? stages.map((p) => [q.get('stages'), p]) : Object.keys(SPECIES).map((s) => [s, +(q.get('p') ?? 1)]);
+for (const [species, progress] of list) {
+  const s = composeScene({ W: 480, H: 560, night: q.has('night'), motion: false, flowers: [{ settings: defaultSettings(species), seed: 7, progress, phase: 0, scale: 1, depth: 0.5 }] });
+  if (q.has('svg')) { document.body.insertAdjacentHTML('beforeend', renderSVG(s).replaceAll(/(id="|#)g(?=\d)/g, `$1${species}`)); continue; }
+  const c = document.body.appendChild(document.createElement('canvas'));
+  c.width = 960; c.height = 1120;
+  renderCanvas(c.getContext('2d'), s, 2);
+}
+</script>
